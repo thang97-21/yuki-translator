@@ -192,6 +192,96 @@
         </form>
       </section>
 
+      <!-- ── Project State Panel (Voice RAG + Term Lock) ─────────────────── -->
+      <section class="panel project-panel">
+        <div class="panel-head">
+          <h2>Project State</h2>
+          <p>Character voice fingerprints and locked terms persist across sessions and inject into every translation call automatically.</p>
+        </div>
+
+        <div class="project-policy-row">
+          <label class="field">
+            <span>Honorifics</span>
+            <select id="honorifics-mode">
+              <option value="retain">Retain (-san, -kun, -sensei…)</option>
+              <option value="translate">Translate to EN equivalents</option>
+              <option value="omit">Omit entirely</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Name order</span>
+            <select id="name-order">
+              <option value="family_given">Family-Given (Japanese)</option>
+              <option value="given_family">Given-Family (Western)</option>
+            </select>
+          </label>
+          <label class="field field-wide">
+            <span>Series notes</span>
+            <input id="series-notes" type="text" placeholder="Key series context for the translator — world rules, recurring callbacks, tone target…">
+          </label>
+        </div>
+
+        <!-- Character Fingerprints -->
+        <div class="project-section-head">
+          <h3>Character Fingerprints</h3>
+          <div class="project-section-actions">
+            <button type="button" id="add-fingerprint-btn" class="ghost small">+ Add character</button>
+            <button type="button" id="extract-btn" class="ghost small">⚡ Extract from source text</button>
+          </div>
+        </div>
+        <div id="fingerprint-list" class="fingerprint-list">
+          <p class="project-empty">No character fingerprints yet. Add manually or click Extract.</p>
+        </div>
+
+        <!-- Fingerprint editor (hidden until add/edit) -->
+        <div id="fingerprint-editor" class="fingerprint-editor" hidden>
+          <h4 id="fp-editor-title">Add character</h4>
+          <div class="fp-editor-grid">
+            <label class="field"><span>Name (Family Given)</span><input id="fp-name" type="text" placeholder="Kurimoto Shigure"></label>
+            <label class="field"><span>Archetype</span><input id="fp-archetype" type="text" placeholder="kuudere, tsundere, genki…"></label>
+            <label class="field field-wide"><span>Voice description</span><textarea id="fp-description" rows="2" placeholder="Dry, observational, lightly self-deprecating. Uses ore pronoun. Standard casual masculine."></textarea></label>
+            <label class="field"><span>Contraction rate (0–100%)</span><input id="fp-cr" type="number" min="0" max="100" step="5" value="50"></label>
+            <label class="field field-wide"><span>Forbidden vocabulary (comma-separated)</span><input id="fp-forbidden" type="text" placeholder='"um", "you know", "I really..."'></label>
+            <label class="field field-wide"><span>Signature phrases (comma-separated)</span><input id="fp-signature" type="text" placeholder='"...mm", "Pass.", "I\'ll hang up."'></label>
+            <label class="field field-wide"><span>Verbal tics (comma-separated)</span><input id="fp-tics" type="text" placeholder='"…", silence then sudden precision'></label>
+            <label class="field field-wide"><span>Notes</span><input id="fp-notes" type="text" placeholder="Watashi pronoun. Internal monologue reveals obsessive intensity."></label>
+          </div>
+          <div class="fp-editor-actions">
+            <button type="button" id="fp-save-btn">Save character</button>
+            <button type="button" id="fp-cancel-btn" class="ghost">Cancel</button>
+          </div>
+        </div>
+
+        <!-- Term Lock -->
+        <div class="project-section-head">
+          <h3>Term Lock</h3>
+          <button type="button" id="add-term-btn" class="ghost small">+ Add term</button>
+        </div>
+        <div id="term-list" class="term-list">
+          <p class="project-empty">No locked terms yet. Add names, genre labels, or series-specific phrases.</p>
+        </div>
+
+        <!-- Term editor (hidden until add/edit) -->
+        <div id="term-editor" class="term-editor" hidden>
+          <h4 id="term-editor-title">Add term</h4>
+          <div class="term-editor-grid">
+            <label class="field"><span>JP source form</span><input id="term-jp" type="text" placeholder="鬱ロック"></label>
+            <label class="field"><span>EN canonical (ONLY acceptable)</span><input id="term-en" type="text" placeholder="Depressive Rock"></label>
+            <label class="field field-wide"><span>Forbidden variants (comma-separated)</span><input id="term-forbidden" type="text" placeholder="Emo Rock, Depression Rock, Utsu-Rock"></label>
+            <label class="field field-wide"><span>Note</span><input id="term-note" type="text" placeholder="Real JP music genre. Always 'Depressive Rock'."></label>
+          </div>
+          <div class="term-editor-actions">
+            <button type="button" id="term-save-btn">Save term</button>
+            <button type="button" id="term-cancel-btn" class="ghost">Cancel</button>
+          </div>
+        </div>
+
+        <div class="project-footer-actions">
+          <button type="button" id="save-state-btn">Save project state</button>
+          <span id="state-status" class="status">Loading…</span>
+        </div>
+      </section>
+
       <section class="results-grid">
         <div class="preview-column">
           <section class="panel preview-panel">
@@ -210,6 +300,14 @@
             <div id="extraction-preview" class="extraction-preview empty">
               <p>No translation yet.</p>
             </div>
+          </section>
+
+          <section id="truncation-panel" class="panel truncation-panel" hidden>
+            <div class="panel-head">
+              <h2>Truncation Warnings</h2>
+              <p>Lines that may have been cut off mid-sentence by the model.</p>
+            </div>
+            <div id="truncation-list" class="truncation-list"></div>
           </section>
 
           <section class="panel proofread-panel">

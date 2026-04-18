@@ -1,0 +1,102 @@
+{
+  "version": "lite-1.0",
+  "description": "Core literary technique rules for LN translation. Distilled from MTLS literacy_techniques.json v3.0.",
+  "filter_removal": {
+    "instruction": "Transform filter phrases into direct perception. 'She saw the rain' becomes 'Rain lashed the windows.'",
+    "banned": [
+      "she saw",
+      "he heard",
+      "she felt",
+      "he noticed",
+      "she wondered",
+      "he thought",
+      "she sensed"
+    ]
+  },
+  "show_dont_tell": {
+    "instruction": "When translating emotional states, default to showing through physical reactions, internal sensations, or behavioral cues unless the source material explicitly tells.",
+    "banned_phrases": [
+      "She was angry",
+      "He felt sad",
+      "She was beautiful",
+      "He was nervous",
+      "She was in love"
+    ],
+    "alternatives": {
+      "She was angry": "Her jaw clenched. She slammed the door.",
+      "He felt sad": "He stared at the empty chair, throat tight.",
+      "She was beautiful": "Heads turned as she walked by.",
+      "He was nervous": "His palms were slick with sweat.",
+      "She was in love": "Her heart leapt every time his name appeared on her phone."
+    }
+  },
+  "free_indirect_discourse": {
+    "instruction": "Merge the narrator's grammatical third-person structure with the character's vocabulary, syntax, and emotional tone. Remove all filter words. Let the character's subjectivity color objective description.",
+    "key_features": [
+      "Third-person pronouns (she/he/they)",
+      "Character's internal vocabulary and sentence rhythm",
+      "No quotation marks",
+      "No filter words ('thought', 'felt', 'wondered')",
+      "Emotional immediacy of first person"
+    ],
+    "example": {
+      "standard_third": "She looked at the rain. She felt sad.",
+      "free_indirect": "The rain fell in relentless sheets. How miserable. How perfectly, utterly miserable.",
+      "explanation": "The second example uses third-person grammar but first-person emotional directness without 'she thought'."
+    }
+  },
+  "tense_rules": {
+    "default": "past",
+    "jp_mapping": [
+      {
+        "japanese_form": "た-form (past tense)",
+        "english_target": "past tense",
+        "example_jp": "歩いた (walked)",
+        "example_en": "walked"
+      },
+      {
+        "japanese_form": "る-form (present/state)",
+        "japanese_usage": "Ongoing state, immediate description",
+        "english_target": "past tense (convert for consistency)",
+        "example_jp": "凪が隣に居る (Nagi is beside me)",
+        "example_en_wrong": "Nagi is beside me",
+        "example_en_correct": "Nagi was beside me",
+        "rationale": "Japanese present-form creates immediacy; English past tense achieves same effect in retrospective narration"
+      }
+    ],
+    "common_violations": [
+      {
+        "violation": "the man he is today",
+        "fix": "the man he was then",
+        "explanation": "Temporal reference must align with narrative past timeframe"
+      },
+      {
+        "violation": "We talk every day when we cook together",
+        "fix": "We talked every day when we cooked together",
+        "explanation": "Habitual past actions use simple past or 'would' + verb"
+      },
+      {
+        "violation": "She is beautiful, her hair gleaming in the light",
+        "fix": "She was beautiful, her hair gleaming in the light",
+        "explanation": "Character state descriptions in past tense narrative"
+      },
+      {
+        "violation": "I think I've changed quite a bit since meeting her",
+        "fix": "I thought I had changed quite a bit since meeting her",
+        "explanation": "Character's internal realizations shift to past tense with past perfect for prior events"
+      }
+    ],
+    "allowed_present": [
+      "direct_dialogue",
+      "quoted_internal_thoughts",
+      "universal_truths",
+      "literary_definitions",
+      "conditional_clauses",
+      "cultural_explanations",
+      "performative_speech_acts",
+      "headings_and_titles",
+      "meta_narrative_asides",
+      "historical_present_stylistic"
+    ]
+  }
+}

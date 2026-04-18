@@ -15,6 +15,17 @@ let latestMarkdown = "";
 let latestJson = "";
 let loadedProject = null;
 
+// ── Project state (fingerprints + term lock) ──────────────────────────────
+let projectState = {
+  character_fingerprints: [],
+  term_lock: [],
+  honorifics_mode: "retain",
+  name_order: "family_given",
+  series_notes: "",
+};
+let editingFpIndex = -1;   // -1 = new, >=0 = editing existing
+let editingTermIndex = -1;
+
 const providerDefaults = {
   openai: {
     model: "gpt-4.1-mini",
@@ -100,12 +111,41 @@ boot();
 
 async function boot() {
   try {
-    const response = await fetch("/api/project");
-    const data = await response.json();
-    applyProjectDefaults(data.project);
+    const [projectResp, stateResp] = await Promise.all([
+      fetch("/api/project"),
+      fetch("/api/state"),
+    ]);
+    const projectData = await projectResp.json();
+    const stateData = await stateResp.json();
+    applyProjectDefaults(projectData.project);
+    applyStateDefaults(stateData.state || {});
     statusEl.textContent = "Project defaults loaded. Paste text and translate.";
   } catch (error) {
     statusEl.textContent = `Could not load project defaults: ${error.message}`;
+  }
+}
+
+function applyStateDefaults(state) {
+  projectState = {
+    character_fingerprints: Array.isArray(state.character_fingerprints)
+      ? state.character_fingerprints : [],
+    term_lock: Array.isArray(state.term_lock) ? state.term_lock : [],
+    honorifics_mode: state.honorifics_mode || "retain",
+    name_order: state.name_order || "family_given",
+    series_notes: state.series_notes || "",
+  };
+  document.getElementById("honorifics-mode").value = projectState.honorifics_mode;
+  document.getElementById("name-order").value = projectState.name_order;
+  document.getElementById("series-notes").value = projectState.series_notes;
+  renderFingerprintList();
+  renderTermList();
+  const stateStatus = document.getElementById("state-status");
+  const fpCount = projectState.character_fingerprints.length;
+  const tlCount = projectState.term_lock.length;
+  if (fpCount > 0 || tlCount > 0) {
+    stateStatus.textContent = `${fpCount} character(s) · ${tlCount} term(s) loaded.`;
+  } else {
+    stateStatus.textContent = "No project state yet — add characters or extract from text.";
   }
 }
 
@@ -196,6 +236,7 @@ form.addEventListener("submit", async (event) => {
     latestJson = data.json_output;
     preview.textContent = latestMarkdown;
     renderExtractionPreview(data.extraction);
+    renderTruncationWarnings(data.truncation_warnings || []);
     if (data.enable_proofreading) {
       renderProofreadingPreview(
         data.proofreading_preview ||
@@ -704,3 +745,228 @@ function escapeHtml(value) {
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;");
 }
+
+// ── Truncation warnings ───────────────────────────────────────────────────
+
+function renderTruncationWarnings(warnings) {
+  const panel = document.getElementById("truncation-panel");
+  const list = document.getElementById("truncation-list");
+  if (!warnings || warnings.length === 0) {
+    panel.hidden = true;
+    return;
+  }
+  panel.hidden = false;
+  const sevColor = { CRITICAL: "#ef4444", HIGH: "#f97316", MEDIUM: "#eab308" };
+  list.innerHTML = warnings.map((w) => `
+    <div class="truncation-item">
+      <span class="trunc-badge" style="background:${sevColor[w.severity] || "#6b7280"}">${escapeHtml(w.severity)}</span>
+      <span class="trunc-line">Line ${w.line}</span>
+      <span class="trunc-text">…${escapeHtml(w.text)}</span>
+    </div>
+  `).join("");
+}
+
+// ── Project state UI ──────────────────────────────────────────────────────
+
+function renderFingerprintList() {
+  const container = document.getElementById("fingerprint-list");
+  if (!projectState.character_fingerprints.length) {
+    container.innerHTML = '<p class="project-empty">No character fingerprints yet. Add manually or click Extract.</p>';
+    return;
+  }
+  container.innerHTML = projectState.character_fingerprints.map((fp, i) => `
+    <div class="fp-card">
+      <div class="fp-card-head">
+        <strong>${escapeHtml(fp.name)}</strong>
+        ${fp.archetype ? `<span class="fp-archetype">${escapeHtml(fp.archetype)}</span>` : ""}
+        <div class="fp-card-actions">
+          <button type="button" class="ghost tiny" onclick="openFpEditor(${i})">Edit</button>
+          <button type="button" class="ghost tiny danger" onclick="deleteFp(${i})">Remove</button>
+        </div>
+      </div>
+      <p class="fp-desc">${escapeHtml(fp.description || "")}</p>
+      <div class="fp-meta">
+        <span>CR: ${Math.round((fp.contraction_rate || 0.5) * 100)}%</span>
+        ${fp.forbidden_vocabulary?.length ? `<span>Forbidden: ${fp.forbidden_vocabulary.slice(0, 3).map(escapeHtml).join(", ")}</span>` : ""}
+        ${fp.signature_phrases?.length ? `<span>Sig: ${fp.signature_phrases.slice(0, 2).map(escapeHtml).join(", ")}</span>` : ""}
+      </div>
+    </div>
+  `).join("");
+}
+
+function renderTermList() {
+  const container = document.getElementById("term-list");
+  if (!projectState.term_lock.length) {
+    container.innerHTML = '<p class="project-empty">No locked terms yet.</p>';
+    return;
+  }
+  container.innerHTML = projectState.term_lock.map((t, i) => `
+    <div class="term-card">
+      <div class="term-card-head">
+        <span class="term-jp">${escapeHtml(t.jp || "")}</span>
+        <span class="term-arrow">→</span>
+        <strong class="term-en">${escapeHtml(t.en)}</strong>
+        <div class="term-card-actions">
+          <button type="button" class="ghost tiny" onclick="openTermEditor(${i})">Edit</button>
+          <button type="button" class="ghost tiny danger" onclick="deleteTerm(${i})">Remove</button>
+        </div>
+      </div>
+      ${t.forbidden?.length ? `<p class="term-forbidden">Forbidden: ${t.forbidden.slice(0, 4).map(escapeHtml).join(", ")}</p>` : ""}
+      ${t.note ? `<p class="term-note">${escapeHtml(t.note)}</p>` : ""}
+    </div>
+  `).join("");
+}
+
+function openFpEditor(index) {
+  editingFpIndex = index;
+  const fp = index >= 0 ? projectState.character_fingerprints[index] : null;
+  document.getElementById("fp-editor-title").textContent = fp ? "Edit character" : "Add character";
+  document.getElementById("fp-name").value = fp?.name || "";
+  document.getElementById("fp-archetype").value = fp?.archetype || "";
+  document.getElementById("fp-description").value = fp?.description || "";
+  document.getElementById("fp-cr").value = Math.round((fp?.contraction_rate ?? 0.5) * 100);
+  document.getElementById("fp-forbidden").value = (fp?.forbidden_vocabulary || []).join(", ");
+  document.getElementById("fp-signature").value = (fp?.signature_phrases || []).join(", ");
+  document.getElementById("fp-tics").value = (fp?.verbal_tics || []).join(", ");
+  document.getElementById("fp-notes").value = fp?.notes || "";
+  document.getElementById("fingerprint-editor").hidden = false;
+  document.getElementById("fp-name").focus();
+}
+
+function closeFpEditor() {
+  document.getElementById("fingerprint-editor").hidden = true;
+  editingFpIndex = -1;
+}
+
+function saveFp() {
+  const name = document.getElementById("fp-name").value.trim();
+  if (!name) { alert("Character name is required."); return; }
+  const fp = {
+    name,
+    archetype: document.getElementById("fp-archetype").value.trim(),
+    description: document.getElementById("fp-description").value.trim(),
+    contraction_rate: Math.max(0, Math.min(1, Number(document.getElementById("fp-cr").value) / 100)),
+    forbidden_vocabulary: splitCsv(document.getElementById("fp-forbidden").value),
+    signature_phrases: splitCsv(document.getElementById("fp-signature").value),
+    verbal_tics: splitCsv(document.getElementById("fp-tics").value),
+    notes: document.getElementById("fp-notes").value.trim(),
+  };
+  if (editingFpIndex >= 0) {
+    projectState.character_fingerprints[editingFpIndex] = fp;
+  } else {
+    projectState.character_fingerprints.push(fp);
+  }
+  closeFpEditor();
+  renderFingerprintList();
+}
+
+function deleteFp(index) {
+  projectState.character_fingerprints.splice(index, 1);
+  renderFingerprintList();
+}
+
+function openTermEditor(index) {
+  editingTermIndex = index;
+  const t = index >= 0 ? projectState.term_lock[index] : null;
+  document.getElementById("term-editor-title").textContent = t ? "Edit term" : "Add term";
+  document.getElementById("term-jp").value = t?.jp || "";
+  document.getElementById("term-en").value = t?.en || "";
+  document.getElementById("term-forbidden").value = (t?.forbidden || []).join(", ");
+  document.getElementById("term-note").value = t?.note || "";
+  document.getElementById("term-editor").hidden = false;
+  document.getElementById("term-en").focus();
+}
+
+function closeTermEditor() {
+  document.getElementById("term-editor").hidden = true;
+  editingTermIndex = -1;
+}
+
+function saveTerm() {
+  const en = document.getElementById("term-en").value.trim();
+  if (!en) { alert("EN canonical form is required."); return; }
+  const term = {
+    jp: document.getElementById("term-jp").value.trim(),
+    en,
+    forbidden: splitCsv(document.getElementById("term-forbidden").value),
+    note: document.getElementById("term-note").value.trim(),
+  };
+  if (editingTermIndex >= 0) {
+    projectState.term_lock[editingTermIndex] = term;
+  } else {
+    projectState.term_lock.push(term);
+  }
+  closeTermEditor();
+  renderTermList();
+}
+
+function deleteTerm(index) {
+  projectState.term_lock.splice(index, 1);
+  renderTermList();
+}
+
+async function saveState() {
+  const stateStatus = document.getElementById("state-status");
+  stateStatus.textContent = "Saving…";
+  collectPolicyFields();
+  try {
+    const resp = await fetch("/api/state", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ state: projectState }),
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error || "Save failed.");
+    stateStatus.textContent =
+      `Saved — ${data.fingerprints_saved} character(s) · ${data.terms_saved} term(s).`;
+  } catch (err) {
+    stateStatus.textContent = `Save failed: ${err.message}`;
+  }
+}
+
+async function extractFromSource() {
+  const sourceText = fields.sourceText.value.trim();
+  if (!sourceText) {
+    alert("Paste some source text first — extraction reads the source to identify characters and terms.");
+    return;
+  }
+  const stateStatus = document.getElementById("state-status");
+  stateStatus.textContent = "Extracting… (one extra model call)";
+  document.getElementById("extract-btn").disabled = true;
+  try {
+    const resp = await fetch("/api/state/extract", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ source_text: sourceText }),
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error || "Extraction failed.");
+    applyStateDefaults(data.state);
+    stateStatus.textContent =
+      `Extracted — +${data.fingerprints_added} character(s) · +${data.terms_added} term(s) · ${data.prompt_tokens ?? "?"} prompt tok.`;
+  } catch (err) {
+    stateStatus.textContent = `Extraction failed: ${err.message}`;
+  } finally {
+    document.getElementById("extract-btn").disabled = false;
+  }
+}
+
+function collectPolicyFields() {
+  projectState.honorifics_mode = document.getElementById("honorifics-mode").value;
+  projectState.name_order = document.getElementById("name-order").value;
+  projectState.series_notes = document.getElementById("series-notes").value.trim();
+}
+
+function splitCsv(value) {
+  return value.split(",").map((s) => s.trim()).filter(Boolean);
+}
+
+// ── State UI event wiring ─────────────────────────────────────────────────
+document.getElementById("add-fingerprint-btn").addEventListener("click", () => openFpEditor(-1));
+document.getElementById("fp-save-btn").addEventListener("click", saveFp);
+document.getElementById("fp-cancel-btn").addEventListener("click", closeFpEditor);
+document.getElementById("add-term-btn").addEventListener("click", () => openTermEditor(-1));
+document.getElementById("term-save-btn").addEventListener("click", saveTerm);
+document.getElementById("term-cancel-btn").addEventListener("click", closeTermEditor);
+document.getElementById("save-state-btn").addEventListener("click", saveState);
+document.getElementById("extract-btn").addEventListener("click", extractFromSource);

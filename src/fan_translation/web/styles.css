@@ -516,10 +516,370 @@ button:disabled {
   }
 }
 
+/* ── Project State Panel ─────────────────────────────────────────────────── */
+
+.project-panel {
+  padding: 26px;
+  margin-top: 20px;
+}
+
+.project-policy-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 2fr;
+  gap: 16px;
+  margin-bottom: 28px;
+  padding: 18px 20px;
+  border-radius: 20px;
+  border: 1px solid rgba(54, 34, 17, 0.1);
+  background: rgba(255, 252, 248, 0.74);
+}
+
+.project-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 24px 0 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.project-section-head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.project-section-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.project-empty {
+  margin: 0;
+  padding: 20px;
+  color: var(--muted);
+  font-size: 0.94rem;
+  text-align: center;
+  border-radius: 18px;
+  border: 1px dashed rgba(54, 34, 17, 0.16);
+  background: rgba(255, 252, 248, 0.52);
+}
+
+.project-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+/* ── Ghost button size variants ──────────────────────────────────────────── */
+
+.ghost.small {
+  padding: 8px 14px;
+  font-size: 0.9rem;
+}
+
+.ghost.tiny {
+  padding: 5px 10px;
+  font-size: 0.82rem;
+  border-radius: 999px;
+}
+
+.ghost.tiny.danger {
+  border-color: rgba(191, 79, 47, 0.3);
+  color: var(--accent-dark);
+}
+
+.ghost.tiny.danger:hover:not(:disabled) {
+  background: rgba(191, 79, 47, 0.1);
+}
+
+/* ── Character Fingerprint Cards ─────────────────────────────────────────── */
+
+.fingerprint-list {
+  display: grid;
+  gap: 12px;
+}
+
+.fp-card {
+  padding: 16px 18px;
+  border-radius: 20px;
+  border: 1px solid rgba(54, 34, 17, 0.1);
+  background: rgba(255, 252, 248, 0.82);
+  box-shadow: 0 2px 8px rgba(67, 42, 17, 0.06);
+  transition: box-shadow 160ms ease;
+}
+
+.fp-card:hover {
+  box-shadow: 0 4px 18px rgba(67, 42, 17, 0.1);
+}
+
+.fp-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.fp-card-head strong {
+  font-size: 1rem;
+  font-weight: 700;
+  flex: 1;
+}
+
+.fp-archetype {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(191, 79, 47, 0.12);
+  color: var(--accent-dark);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: lowercase;
+}
+
+.fp-desc {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 0.93rem;
+  line-height: 1.55;
+}
+
+.fp-meta {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.fp-meta span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.fp-meta strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* ── Fingerprint Editor ───────────────────────────────────────────────────── */
+
+.fingerprint-editor {
+  margin-top: 16px;
+  padding: 20px 22px;
+  border-radius: 20px;
+  border: 2px solid rgba(191, 79, 47, 0.22);
+  background: rgba(255, 250, 245, 0.96);
+  box-shadow: 0 4px 20px rgba(67, 42, 17, 0.1);
+}
+
+.fingerprint-editor h4 {
+  margin: 0 0 16px;
+  font-size: 1.05rem;
+  color: var(--accent-dark);
+}
+
+.fp-editor-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.fp-editor-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+/* ── Term Lock Cards ─────────────────────────────────────────────────────── */
+
+.term-list {
+  display: grid;
+  gap: 10px;
+}
+
+.term-card {
+  padding: 14px 18px;
+  border-radius: 18px;
+  border: 1px solid rgba(54, 34, 17, 0.1);
+  background: rgba(255, 252, 248, 0.82);
+  transition: box-shadow 160ms ease;
+}
+
+.term-card:hover {
+  box-shadow: 0 3px 14px rgba(67, 42, 17, 0.09);
+}
+
+.term-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.term-jp {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.term-arrow {
+  color: var(--accent);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.term-en {
+  font-weight: 700;
+  font-size: 0.95rem;
+  flex: 1;
+  color: var(--ink);
+}
+
+.term-forbidden {
+  margin: 0 0 4px;
+  font-size: 0.83rem;
+  color: var(--accent-dark);
+}
+
+.term-forbidden strong {
+  font-weight: 700;
+}
+
+.term-note {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* ── Term Editor ─────────────────────────────────────────────────────────── */
+
+.term-editor {
+  margin-top: 14px;
+  padding: 20px 22px;
+  border-radius: 20px;
+  border: 2px solid rgba(191, 79, 47, 0.22);
+  background: rgba(255, 250, 245, 0.96);
+  box-shadow: 0 4px 20px rgba(67, 42, 17, 0.1);
+}
+
+.term-editor h4 {
+  margin: 0 0 16px;
+  font-size: 1.05rem;
+  color: var(--accent-dark);
+}
+
+.term-editor-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.term-editor-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+/* ── Truncation Panel ────────────────────────────────────────────────────── */
+
+.truncation-panel {
+  padding: 24px;
+}
+
+.truncation-list {
+  display: grid;
+  gap: 10px;
+}
+
+.truncation-item {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(54, 34, 17, 0.1);
+  background: rgba(255, 252, 248, 0.82);
+}
+
+.trunc-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.trunc-badge.critical {
+  background: rgba(191, 47, 47, 0.15);
+  color: #8d1c1c;
+}
+
+.trunc-badge.high {
+  background: rgba(191, 119, 47, 0.15);
+  color: #7a4a10;
+}
+
+.trunc-badge.medium {
+  background: rgba(191, 173, 47, 0.15);
+  color: #6b5f10;
+}
+
+.trunc-line {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.82rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.trunc-text {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.84rem;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Responsive overrides ────────────────────────────────────────────────── */
+
 @media (max-width: 980px) {
   .hero-grid,
   .results-grid,
   .form-grid {
     grid-template-columns: 1fr;
+  }
+
+  .project-policy-row {
+    grid-template-columns: 1fr;
+  }
+
+  .fp-editor-grid,
+  .term-editor-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .truncation-item {
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+  }
+
+  .trunc-text {
+    grid-column: 1 / -1;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }
