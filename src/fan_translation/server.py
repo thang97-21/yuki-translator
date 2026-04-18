@@ -4,6 +4,7 @@ import json
 import time
 from dataclasses import asdict, replace
 from importlib import resources
+from pathlib import Path
 from urllib.parse import parse_qs
 from wsgiref.simple_server import make_server
 
@@ -17,7 +18,16 @@ from fan_translation.pipeline import (
     proofread_entries,
     translate_text_with_metrics,
 )
+from fan_translation.prompts import (
+    EXTRACTION_SYSTEM_PROMPT,
+    build_extraction_user_prompt,
+)
 from fan_translation.runtime import build_llama_cpp_command
+from fan_translation.state import (
+    CharacterFingerprint,
+    ProjectState,
+    TermLockEntry,
+)
 
 
 def run_server(project: ProjectConfig, host: str, port: int) -> None:
@@ -31,6 +41,21 @@ def run_server(project: ProjectConfig, host: str, port: int) -> None:
 class TranslationWebApp:
     def __init__(self, project: ProjectConfig) -> None:
         self.project = project
+        # Load persistent project state (character fingerprints + term lock)
+        # state_path defaults to project_state.json next to project.json
+        self._state_path: Path = (
+            project.state_path
+            if project.state_path is not None
+            else project.root_dir / "project_state.json"
+        )
+        self.state: ProjectState = ProjectState.load(self._state_path)
+        if not self.state.is_empty():
+            fp_count = len(self.state.character_fingerprints)
+            tl_count = len(self.state.term_lock)
+            print(
+                f"Project state loaded: {fp_count} character fingerprint(s), "
+                f"{tl_count} term lock entry/entries."
+            )
 
     def __call__(self, environ: dict, start_response) -> list[bytes]:
         method = environ.get("REQUEST_METHOD", "GET").upper()
@@ -51,6 +76,14 @@ class TranslationWebApp:
                     _read_asset("app.js"),
                     content_type="application/javascript; charset=utf-8",
                 )
+            # ── State API ────────────────────────────────────────────────────
+            if method == "GET" and path == "/api/state":
+                return self._json_response(start_response, {"state": self.state.to_dict()})
+            if method == "POST" and path == "/api/state":
+                return self._handle_state_save(environ, start_response)
+            if method == "POST" and path == "/api/state/extract":
+                return self._handle_state_extract(environ, start_response)
+            # ── Project API ──────────────────────────────────────────────────
             if method == "GET" and path == "/api/project":
                 return self._json_response(
                     start_response,
@@ -161,6 +194,7 @@ class TranslationWebApp:
             lines=source_text.splitlines(),
             glossary=glossary,
             notes=notes,
+            state=self.state if not self.state.is_empty() else None,
         )
         proofreading_preview = ""
         proofreading_error = ""
@@ -179,6 +213,11 @@ class TranslationWebApp:
         tokens_per_second = None
         if elapsed_seconds > 0 and run.metrics.total_tokens > 0:
             tokens_per_second = round(run.metrics.total_tokens / elapsed_seconds, 2)
+        # ── Truncation detection (ported from MTLS TruncationValidator) ─────
+        from fan_translation.pipeline import entries_to_plain_text
+        from fan_translation.post_process import detect_truncations
+        truncation_warnings = detect_truncations(entries_to_plain_text(run.entries))
+
         return self._json_response(
             start_response,
             {
@@ -198,6 +237,139 @@ class TranslationWebApp:
                 "completion_tokens": run.metrics.completion_tokens,
                 "total_tokens": run.metrics.total_tokens,
                 "tokens_per_second": tokens_per_second,
+                "truncation_warnings": truncation_warnings,
+                "voice_active": not self.state.is_empty(),
+            },
+        )
+
+    def _handle_state_save(self, environ: dict, start_response) -> list[bytes]:
+        """POST /api/state — replace project state and persist to disk."""
+        raw_body = _read_request_body(environ)
+        payload = json.loads(raw_body or "{}")
+        raw_state = payload.get("state", payload)  # accept {state: ...} or flat object
+
+        fps = [
+            CharacterFingerprint.from_dict(fp)
+            for fp in raw_state.get("character_fingerprints", [])
+            if isinstance(fp, dict) and fp.get("name")
+        ]
+        terms = [
+            TermLockEntry.from_dict(t)
+            for t in raw_state.get("term_lock", [])
+            if isinstance(t, dict) and t.get("en")
+        ]
+        self.state = ProjectState(
+            character_fingerprints=fps,
+            term_lock=terms,
+            honorifics_mode=str(raw_state.get("honorifics_mode", self.state.honorifics_mode)),
+            name_order=str(raw_state.get("name_order", self.state.name_order)),
+            series_notes=str(raw_state.get("series_notes", self.state.series_notes)),
+        )
+        self.state.save(self._state_path)
+        return self._json_response(
+            start_response,
+            {
+                "ok": True,
+                "fingerprints_saved": len(self.state.character_fingerprints),
+                "terms_saved": len(self.state.term_lock),
+                "state_path": str(self._state_path),
+            },
+        )
+
+    def _handle_state_extract(self, environ: dict, start_response) -> list[bytes]:
+        """
+        POST /api/state/extract — optional metadata extraction pass.
+
+        Sends the source text to the configured LLM and asks it to extract
+        character fingerprints and term lock entries. Merges results into
+        the current project state (does not overwrite existing entries).
+
+        This is the simplified port of MTLS Phase 1.5 + Phase 1.51.
+        One extra LLM call; latency depends on source text length and model.
+        """
+        raw_body = _read_request_body(environ)
+        payload = json.loads(raw_body or "{}")
+        source_text = str(payload.get("source_text", "")).strip()
+        if not source_text:
+            return self._json_response(
+                start_response,
+                {"error": "source_text is required for extraction."},
+                status="400 Bad Request",
+            )
+
+        # Use the configured model client for extraction
+        try:
+            client = build_model_client(self.project)
+            response = client.complete_with_metadata(
+                system_prompt=EXTRACTION_SYSTEM_PROMPT,
+                user_prompt=build_extraction_user_prompt(source_text),
+                temperature=0.1,
+                response_format={"type": "json_object"},
+            )
+        except (ValueError, ModelResponseError) as exc:
+            return self._json_response(
+                start_response,
+                {"error": f"Extraction call failed: {exc}"},
+                status="400 Bad Request",
+            )
+
+        try:
+            extracted = json.loads(response.content)
+        except json.JSONDecodeError as exc:
+            return self._json_response(
+                start_response,
+                {"error": f"Model did not return valid JSON: {exc}"},
+                status="400 Bad Request",
+            )
+
+        # Merge extracted fingerprints (skip if name already exists)
+        existing_names = {fp.name.lower() for fp in self.state.character_fingerprints}
+        new_fps: list[CharacterFingerprint] = []
+        for raw_fp in extracted.get("character_fingerprints", []):
+            if not isinstance(raw_fp, dict) or not raw_fp.get("name"):
+                continue
+            if raw_fp["name"].lower() in existing_names:
+                continue
+            new_fps.append(CharacterFingerprint.from_dict(raw_fp))
+
+        # Merge term lock entries (skip if 'en' already locked)
+        existing_terms = {t.en.lower() for t in self.state.term_lock}
+        new_terms: list[TermLockEntry] = []
+        for raw_t in extracted.get("term_lock", []):
+            if not isinstance(raw_t, dict) or not raw_t.get("en"):
+                continue
+            if raw_t["en"].lower() in existing_terms:
+                continue
+            new_terms.append(TermLockEntry.from_dict(raw_t))
+
+        # Apply policy fields only if state is currently empty
+        if self.state.is_empty():
+            honorifics_mode = str(extracted.get("honorifics_mode", self.state.honorifics_mode))
+            name_order = str(extracted.get("name_order", self.state.name_order))
+            series_notes = str(extracted.get("series_notes", self.state.series_notes))
+        else:
+            honorifics_mode = self.state.honorifics_mode
+            name_order = self.state.name_order
+            series_notes = self.state.series_notes or str(extracted.get("series_notes", ""))
+
+        self.state = ProjectState(
+            character_fingerprints=list(self.state.character_fingerprints) + new_fps,
+            term_lock=list(self.state.term_lock) + new_terms,
+            honorifics_mode=honorifics_mode,
+            name_order=name_order,
+            series_notes=series_notes,
+        )
+        self.state.save(self._state_path)
+
+        return self._json_response(
+            start_response,
+            {
+                "ok": True,
+                "fingerprints_added": len(new_fps),
+                "terms_added": len(new_terms),
+                "state": self.state.to_dict(),
+                "prompt_tokens": response.prompt_tokens,
+                "completion_tokens": response.completion_tokens,
             },
         )
 
