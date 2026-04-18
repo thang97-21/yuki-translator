@@ -5,6 +5,7 @@ import re
 from dataclasses import asdict
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from fan_translation.client import ModelTranslationResponse
 from fan_translation.config import GlossaryEntry
@@ -17,6 +18,9 @@ from fan_translation.prompts import (
     build_system_prompt,
     build_user_prompt,
 )
+
+if TYPE_CHECKING:
+    from fan_translation.state import ProjectState
 
 
 @dataclass(slots=True)
@@ -79,13 +83,15 @@ def translate_text_with_metrics(
     client: OpenAICompatClient,
     glossary: list[GlossaryEntry] | None = None,
     notes: str | None = None,
-    ) -> TranslationRun:
+    state: "ProjectState | None" = None,
+) -> TranslationRun:
     return _translate_lines(
         lines=lines,
         project=project,
         client=client,
         glossary=glossary,
         notes=notes,
+        state=state,
     )
 
 
@@ -184,6 +190,7 @@ def _translate_lines(
     client: OpenAICompatClient,
     glossary: list[GlossaryEntry] | None = None,
     notes: str | None = None,
+    state: "ProjectState | None" = None,
 ) -> TranslationRun:
     source_units = [
         TranslationUnit(line_number=index + 1, source_text=line)
@@ -192,7 +199,6 @@ def _translate_lines(
     ]
     glossary = glossary if glossary is not None else project.load_glossary()
     notes = notes if notes is not None else project.load_notes()
-    system_prompt = build_system_prompt(project)
 
     translated_by_line: dict[int, str] = {}
     metrics = TranslationMetrics()
@@ -204,8 +210,13 @@ def _translate_lines(
         chunk_size=project.chunk_size,
         single_pass_translation=project.single_pass_translation,
     ):
+        # Build chunk source text for voice directive character filtering
+        chunk_source = "\n".join(unit.source_text for unit in chunk)
+        # System prompt is rebuilt per chunk so voice directive reflects
+        # which characters actually appear in this chunk's source text.
+        system_prompt = build_system_prompt(project, state=state, source_text=chunk_source)
         context = _context_for_chunk(source_units, chunk, project.context_window)
-        user_prompt = build_user_prompt(project, chunk, context, glossary, notes)
+        user_prompt = build_user_prompt(project, chunk, context, glossary, notes, state=state)
         response = client.translate_with_metadata(
             system_prompt=system_prompt,
             user_prompt=user_prompt,

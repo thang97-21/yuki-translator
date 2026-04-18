@@ -1,0 +1,580 @@
+{
+  "version": "lite-1.0",
+  "description": "High-impact JP→EN idiom patterns for LN fan translation. Distilled from MTLS english_grammar_rag.json v2.4.",
+  "categories": {
+    "high_frequency_transcreations": {
+      "desc": "Most common Japanese expressions needing context-aware transcreation (based on 400K lines corpus ana",
+      "patterns": [
+        {
+          "id": "narration_contract_past_auxiliaries",
+          "jp_indicators": [
+            "モノローグ",
+            "〜ていた",
+            "〜だった",
+            "〜はず"
+          ],
+          "en_pattern": "In past-tense narration, contract auxiliaries when natural: I'd / he'd / she'd / we'd / they'd, would've, must've, could've, should've",
+          "rule": "Prefer contractions in introspective first-person/close-third narration unless emphasis or formal register requires full forms.",
+          "example": {
+            "jp": "あのとき、私はそうするべきだったと思った。",
+            "en": "Back then, I thought I should’ve done that."
+          }
+        },
+        {
+          "id": "narration_keep_uncontractable_was_were",
+          "jp_indicators": [
+            "〜だった",
+            "〜でいた",
+            "状態描写",
+            "地の文"
+          ],
+          "en_pattern": "Do NOT force contractions where none exist: I was / you were / he was / they were / we were remain full forms",
+          "rule": "Never invent non-forms like *I's or *they's or *we's for past be-verbs.",
+          "example": {
+            "jp": "そのとき私は不安だった。",
+            "en": "At that time, I was anxious."
+          }
+        },
+        {
+          "id": "jp_plural_pronoun_sva",
+          "jp_indicators": [
+            "俺たち",
+            "私たち",
+            "二人",
+            "俺たちは"
+          ],
+          "en_pattern": "JP plural pronouns MUST map to 'we were' (not 'we was') in past-tense EN",
+          "rule": "俺たち / 私たち / 二人 are ALWAYS plural subjects — unconditionally map to 'we were' in past EN.",
+          "example": {
+            "jp": "俺たちは付き合っていたのは十代の時だった。",
+            "en": "We were dating back when we were still teenagers."
+          }
+        },
+        {
+          "id": "dialogue_present_tense_contraction_default",
+          "jp_indicators": [
+            "会話",
+            "〜だよ",
+            "〜じゃない",
+            "〜できない"
+          ],
+          "en_pattern": "In casual dialogue, default to present-tense contractions: I'm, you're, it's, don't, can't, won't",
+          "rule": "Dialogue-first rule: contract by default unless character profile requires formal speech.",
+          "example": {
+            "jp": "今は行けないよ。",
+            "en": "I can’t go right now."
+          }
+        },
+        {
+          "id": "yappari_transcreation",
+          "jp_indicators": [
+            "やっぱり",
+            "やはり",
+            "やっぱ"
+          ],
+          "en_pattern": "Context-dependent: confirmation vs reversion vs opinion",
+          "rule": "Confirmed expectation: 'sure enough', 'definitely', 'just...",
+          "example": {
+            "jp": "やっぱり彼女は可愛い",
+            "en": "She really is cute / Yeah, she's definitely cute"
+          }
+        },
+        {
+          "id": "maa_transcreation",
+          "jp_indicators": [
+            "まあ",
+            "まぁ",
+            "まあね",
+            "まぁね"
+          ],
+          "en_pattern": "Context-dependent filler/hedge",
+          "rule": "Reluctant acceptance: 'I guess', 'sure, whatever', 'fine'",
+          "example": {
+            "jp": "まあ、いいけど",
+            "en": "I guess that's fine / Fair enough / Sure, whatever"
+          }
+        },
+        {
+          "id": "sasuga_transcreation",
+          "jp_indicators": [
+            "さすが",
+            "流石",
+            "さすがに",
+            "流石に"
+          ],
+          "en_pattern": "Impressed acknowledgment of expected excellence",
+          "rule": "Praise: 'That's [name] for you', 'Leave it to [name]', 'C...",
+          "example": {
+            "jp": "さすが真理亜だ",
+            "en": "That's Maria for you / Classic Maria / Leave it to Maria"
+          }
+        },
+        {
+          "id": "nandaka_transcreation",
+          "jp_indicators": [
+            "なんだか",
+            "何だか",
+            "なんか"
+          ],
+          "en_pattern": "Expressing vague/uncertain feeling",
+          "rule": "Vague emotion: 'kinda', 'sort of', 'for some reason'",
+          "example": {
+            "jp": "なんだか嬉しい",
+            "en": "I'm kinda happy / There's something nice about this / I don't know why but I'm happy"
+          }
+        },
+        {
+          "id": "betsu_ni_transcreation",
+          "jp_indicators": [
+            "別に",
+            "べつに",
+            "別にいい"
+          ],
+          "en_pattern": "Dismissive or genuinely indifferent response",
+          "rule": "Tsundere: 'It's not like I [verb]' (classic pattern)",
+          "example": {
+            "jp": "別に気にしてないし",
+            "en": "It's not like I care / Whatever / Doesn't bother me"
+          }
+        },
+        {
+          "id": "tashika_ni_transcreation",
+          "jp_indicators": [
+            "確かに",
+            "たしかに",
+            "確か"
+          ],
+          "en_pattern": "Agreement/concession vs memory recall",
+          "rule": "Concession: 'Fair point', 'You're right', 'Good point'",
+          "example": {
+            "jp": "確かにそうだ",
+            "en": "You've got a point / Fair point / Can't argue with that"
+          }
+        },
+        {
+          "id": "masaka_transcreation",
+          "jp_indicators": [
+            "まさか",
+            "まさかの"
+          ],
+          "en_pattern": "Expressing shock or disbelief",
+          "rule": "Surprise: 'Wait', 'Hold on', 'No way'",
+          "example": {
+            "jp": "まさか、本当に来たの？",
+            "en": "Wait, you actually came? / Hold on, you're really here?"
+          }
+        },
+        {
+          "id": "moshikashite_transcreation",
+          "jp_indicators": [
+            "もしかして",
+            "ひょっとして",
+            "もしかしたら"
+          ],
+          "en_pattern": "Tentative question or realization",
+          "rule": "Question: 'Wait, are you...?', 'Could you be...?'",
+          "example": {
+            "jp": "もしかして、怒ってる？",
+            "en": "Are you... mad at me? / Wait, are you upset?"
+          }
+        },
+        {
+          "id": "toriaezu_transcreation",
+          "jp_indicators": [
+            "とりあえず",
+            "取り敢えず",
+            "とりま"
+          ],
+          "en_pattern": "Provisional action or starting point",
+          "rule": "Ordering: 'I'll start with', '[item] for now'",
+          "example": {
+            "jp": "とりあえずビール",
+            "en": "I'll start with a beer / Beer for now"
+          }
+        },
+        {
+          "id": "somosomo_transcreation",
+          "jp_indicators": [
+            "そもそも",
+            "元々",
+            "もともと"
+          ],
+          "en_pattern": "Questioning premise or returning to basics",
+          "rule": "Questioning: 'The real question is', 'Why even', 'Wait, why'",
+          "example": {
+            "jp": "そもそも、なぜここに？",
+            "en": "Wait, why are you even here? / The real question is, why are you here?"
+          }
+        },
+        {
+          "id": "shikata_nai_transcreation",
+          "jp_indicators": [
+            "仕方ない",
+            "しかたない",
+            "しょうがない",
+            "仕方がない"
+          ],
+          "en_pattern": "Resigned acceptance",
+          "rule": "Resignation: 'Oh well', 'What can you do', 'That's life'",
+          "example": {
+            "jp": "仕方ないな",
+            "en": "Well, what can you do / Guess there's no choice / Oh well"
+          }
+        },
+        {
+          "id": "sekkaku_transcreation",
+          "jp_indicators": [
+            "せっかく",
+            "折角"
+          ],
+          "en_pattern": "Acknowledging effort/opportunity",
+          "rule": "Opportunity: 'Since you're here', 'Now that [situation]'",
+          "example": {
+            "jp": "せっかく来たんだから",
+            "en": "Since you're already here / Now that you've come all this way"
+          }
+        },
+        {
+          "id": "nantoka_transcreation",
+          "jp_indicators": [
+            "なんとか",
+            "どうにか",
+            "何とか"
+          ],
+          "en_pattern": "Expressing difficulty overcome",
+          "rule": "Success: 'just barely', 'managed to', 'pulled it off'",
+          "example": {
+            "jp": "なんとか間に合った",
+            "en": "Just barely made it / Made it by the skin of my teeth"
+          }
+        }
+      ]
+    },
+    "topic_subject_ha_ga": {
+      "desc": "は marks the topic (established/known info, contrast spotlight); が marks the subject (new info / excl",
+      "patterns": [
+        {
+          "id": "ha_topic_established_info",
+          "jp_indicators": [
+            "は",
+            "〜は〜だ",
+            "〜は〜ます",
+            "〜については"
+          ],
+          "en_pattern": "[Topic] is/was/does [predicate] — topic becomes EN subject or is dropped",
+          "rule": "は = spotlight on topic — what follows is new/important information",
+          "example": {
+            "jp": "日本語はおもしろい。",
+            "en": "Japanese is interesting."
+          }
+        },
+        {
+          "id": "ga_subject_exclusive_id",
+          "jp_indicators": [
+            "が",
+            "誰が",
+            "何が",
+            "〜がある"
+          ],
+          "en_pattern": "[Subject] [predicate] — emphasis on WHICH one / WHO did it",
+          "rule": "が = exclusive identification — 'THIS one (not others) did it'",
+          "example": {
+            "jp": "あの犬が吠えた。",
+            "en": "THAT dog barked. / That dog is the one that barked."
+          }
+        },
+        {
+          "id": "ga_stative_adj_verbs",
+          "jp_indicators": [
+            "が好き",
+            "が嫌い",
+            "が欲しい",
+            "が分かる"
+          ],
+          "en_pattern": "[Subject] loves/hates/wants/can/understands [noun] — EN uses transitive structure",
+          "rule": "These verbs are intransitive in JP — the 'desired/liked/known thing' is the が-subject",
+          "example": {
+            "jp": "梅干が大好き。",
+            "en": "I love umeboshi."
+          }
+        }
+      ]
+    },
+    "teiru_aspect": {
+      "desc": "〜ている describes an 'activated ongoing situation' started in the past. For dynamic verbs: progressive ",
+      "patterns": [
+        {
+          "id": "teiru_continuous_dynamic",
+          "jp_indicators": [
+            "ている",
+            "ています",
+            "てる",
+            "てます"
+          ],
+          "en_pattern": "is [verb]ing / has been [verb]ing — present progressive or present perfect progressive",
+          "rule": "Dynamic verbs (食べる/観る/勉強する): ている = is [verb]ing (present progressive)",
+          "example": {
+            "jp": "お父さんはリビングでテレビを観ている。",
+            "en": "Dad is watching TV in the living room."
+          }
+        },
+        {
+          "id": "teiru_resultant_state",
+          "jp_indicators": [
+            "ついている",
+            "死んでいる",
+            "着ている",
+            "結婚している"
+          ],
+          "en_pattern": "is [state adj] / has [past participle] — NOT 'is [verb]ing'",
+          "rule": "If the base verb describes INSTANT change (die/open/turn on/get married/know): ている = RESULTANT STATE",
+          "example": {
+            "jp": "テレビがついている。",
+            "en": "The TV is on."
+          }
+        },
+        {
+          "id": "teita_past_continuous_state",
+          "jp_indicators": [
+            "ていた",
+            "ていました",
+            "てた",
+            "ていたが"
+          ],
+          "en_pattern": "was [verb]ing / had been [verb]ing / was [state adj] — past progressive or past state",
+          "rule": "Same progressive vs resultant-state rules as ている, but shifted to past tense",
+          "example": {
+            "jp": "彼女は笑っていた。",
+            "en": "She was laughing."
+          }
+        }
+      ]
+    },
+    "nda_ndesu_explanatory": {
+      "desc": "んだ・んです (= のだ/のです) adds explanatory tone — fills gap in understanding between speakers, provides cont",
+      "patterns": [
+        {
+          "id": "nda_explanation_context",
+          "jp_indicators": [
+            "んだ",
+            "んです",
+            "のだ",
+            "のです"
+          ],
+          "en_pattern": "No direct EN particle — absorb as 'the thing is... / actually... / it's because...' or naturalize via sentence restructuring",
+          "rule": "んだ adds 'context/reason' nuance — the statement explains something the listener was wondering about",
+          "example": {
+            "jp": "実はイタリアで育ったんだ",
+            "en": "The thing is, I actually grew up in Italy."
+          }
+        },
+        {
+          "id": "nda_realization_discovery",
+          "jp_indicators": [
+            "〜んだ！",
+            "〜んですか？",
+            "そっか〜んだ",
+            "へえ〜んだ"
+          ],
+          "en_pattern": "Oh, you [verb]ed! / So you're a [noun]! / Ah, I see — [statement] / (So that's why...)",
+          "rule": "Realization んだ = speaker is processing new/surprising information",
+          "example": {
+            "jp": "昇進したんだ。おめでとう！",
+            "en": "Oh, you got promoted! Congratulations!"
+          }
+        }
+      ]
+    },
+    "response_particles": {
+      "desc": "Japanese conversational response particles requiring natural English dialogue equivalents — 8,710 co",
+      "patterns": [
+        {
+          "id": "aa_response",
+          "jp_indicators": [
+            "ああ",
+            "あぁ",
+            "あー"
+          ],
+          "en_pattern": "Context-dependent: Yeah/Oh/Right/Ah",
+          "rule": "Agreement: 'Yeah', 'Right', 'Sure'",
+          "example": {
+            "jp": "「ああ、そうだな」",
+            "en": "'Yeah, you're right.'"
+          }
+        },
+        {
+          "id": "sou_response",
+          "jp_indicators": [
+            "そうだね",
+            "そうか",
+            "そうなんだ",
+            "そうだな"
+          ],
+          "en_pattern": "I see/Right/Makes sense/Is that so",
+          "rule": "そうだね/な (agreement): 'Yeah', 'True', 'Fair enough'",
+          "example": {
+            "jp": "「そうだな、確かに」",
+            "en": "'Yeah, fair point.'"
+          }
+        },
+        {
+          "id": "hora_response",
+          "jp_indicators": [
+            "ほら",
+            "ほらね",
+            "ほらほら"
+          ],
+          "en_pattern": "See?/Look/C'mon/There/I told you",
+          "rule": "Drawing attention: 'Look', 'Hey', 'Check it out'",
+          "example": {
+            "jp": "「ほら、言っただろ」",
+            "en": "'See? Told you.'"
+          }
+        }
+      ]
+    },
+    "tense_harmonization": {
+      "desc": "Harmonizing tenses when transcreating JP→EN with past/present tense ambiguity - maintaining temporal",
+      "patterns": [
+        {
+          "id": "explanatory_nodanodearunohazu_present",
+          "jp_indicators": [
+            "のだ",
+            "んだ",
+            "のである",
+            "はずだ"
+          ],
+          "en_pattern": "Present tense for ongoing states, current beliefs, general truths",
+          "rule": "When JP uses non-past explanatory forms (のだ/のである/はず), ren...",
+          "example": {
+            "jp": "",
+            "en": "I'm sure that one day, Yuma and I will date and eventually get married"
+          }
+        },
+        {
+          "id": "explanatory_nodatta_past",
+          "jp_indicators": [
+            "のだった",
+            "んだった",
+            "のであった",
+            "はずだった"
+          ],
+          "en_pattern": "Past tense for completed explanations, retrospective closure",
+          "rule": "When JP explicitly uses past explanatory forms (のだった/のであっ...",
+          "example": {
+            "jp": "",
+            "en": "The thought of that kept me from taking the plunge"
+          }
+        },
+        {
+          "id": "monologue_coherence",
+          "jp_indicators": [
+            "Multiple consecutive のだ/る-form sentences",
+            "No intervening た-form narrative breaks",
+            "Psychological state descriptions"
+          ],
+          "en_pattern": "Maintain present tense throughout monologue block until explicit narrative transition",
+          "rule": "When character's internal reflection uses consistent JP n...",
+          "example": {
+            "jp": "",
+            "en": "I've been acting like his tough older sister for so long that suddenly acting all sweet and clingy is just too embarrassing, so I end up acting all standoffish instead. Even so… I'm sure that one day, Yuma and I will date and eventually get married."
+          }
+        }
+      ]
+    },
+    "contrastive_comparison": {
+      "desc": "Comparing two subjects where both share a quality, but one is notable/surprising",
+      "patterns": [
+        {
+          "id": "one_thing_but",
+          "jp_indicators": [
+            "けど",
+            "が",
+            "でも",
+            "も"
+          ],
+          "en_pattern": "X is one thing, but Y is [quality]",
+          "rule": "both subjects share the same quality",
+          "example": {
+            "jp": "真理亜は変だが、如月さんも結構変だ",
+            "en": "Maria's one thing, but Kisaragi-san is pretty weird in her own right"
+          }
+        },
+        {
+          "id": "let_alone",
+          "jp_indicators": [
+            "はおろか",
+            "どころか",
+            "まして"
+          ],
+          "en_pattern": "let alone X / much less X / never mind X",
+          "rule": "'let alone' is most natural in modern English",
+          "example": {
+            "jp": "歩くどころか、立つこともできない",
+            "en": "I can't even stand, let alone walk"
+          }
+        }
+      ]
+    },
+    "natural_transitions": {
+      "desc": "Japanese discourse connectors requiring natural English equivalents — 32,025 corpus hits, previously",
+      "patterns": [
+        {
+          "id": "dakara_transition",
+          "jp_indicators": [
+            "だから",
+            "ですから",
+            "だからこそ"
+          ],
+          "en_pattern": "So/That's why/Which is why/The thing is",
+          "rule": "Causal: 'So', 'That's why', 'Which is why'",
+          "example": {
+            "jp": "それだけ、シャーロットさんは凄くかわいいのだから。",
+            "en": "That's just how ridiculously cute Charlotte is."
+          }
+        },
+        {
+          "id": "demo_transition",
+          "jp_indicators": [
+            "でも",
+            "だけど",
+            "けど",
+            "けれど"
+          ],
+          "en_pattern": "But/Still/Though/Then again",
+          "rule": "Sentence-initial: 'But', 'Still', 'Then again', 'That said'",
+          "example": {
+            "jp": "でも、それが彰のいいところでもある。",
+            "en": "Then again, that's part of what makes him Akira."
+          }
+        },
+        {
+          "id": "tonikaku_transition",
+          "jp_indicators": [
+            "とにかく",
+            "ともかく"
+          ],
+          "en_pattern": "Anyway/In any case/Point is/Look",
+          "rule": "Topic redirect: 'Anyway', 'Moving on', 'Setting that aside'",
+          "example": {
+            "jp": "とにかく、今は目の前のことに集中しよう。",
+            "en": "Anyway — gotta focus on what's right in front of me."
+          }
+        },
+        {
+          "id": "datte_reason_transition",
+          "jp_indicators": [
+            "だって",
+            "だってさ"
+          ],
+          "en_pattern": "Because/But/I mean/Well",
+          "rule": "Childish/defensive: 'But', 'I mean', 'Well' + reason",
+          "example": {
+            "jp": "「だって、仕方ないじゃん」",
+            "en": "'Well, what was I supposed to do?'"
+          }
+        }
+      ]
+    }
+  }
+}

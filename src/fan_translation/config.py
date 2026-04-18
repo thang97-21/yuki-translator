@@ -44,6 +44,8 @@ class ProjectConfig:
     preserve_line_breaks: bool = True
     glossary_path: Path | None = None
     notes_path: Path | None = None
+    state_path: Path | None = None          # project_state.json (fingerprints + term lock)
+    enable_voice_rag_embeddings: bool = False  # future: Gemini Embeddings + ChromaDB path
     request_timeout_seconds: int = 300
     root_dir: Path = Path(".")
 
@@ -55,6 +57,12 @@ class ProjectConfig:
         glossary_path = _resolve_optional_path(root_dir, raw.get("glossary_path"))
         notes_path = _resolve_optional_path(root_dir, raw.get("notes_path"))
         gguf_path = _resolve_optional_path(root_dir, raw.get("gguf_path"))
+        # state_path defaults to project_state.json next to project.json
+        state_path_raw = raw.get("state_path")
+        if state_path_raw:
+            state_path = _resolve_optional_path(root_dir, state_path_raw)
+        else:
+            state_path = root_dir / "project_state.json"
         return cls(
             provider=_normalize_provider(raw.get("provider", DEFAULT_PROVIDER)),
             model=raw.get("model", "Gemma4_E2B_Abliterated_Baked_HF_Ready"),
@@ -83,6 +91,8 @@ class ProjectConfig:
             preserve_line_breaks=bool(raw.get("preserve_line_breaks", True)),
             glossary_path=glossary_path,
             notes_path=notes_path,
+            state_path=state_path,
+            enable_voice_rag_embeddings=bool(raw.get("enable_voice_rag_embeddings", False)),
             request_timeout_seconds=int(raw.get("request_timeout_seconds", 300)),
             root_dir=root_dir,
         )
